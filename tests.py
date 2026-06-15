@@ -51,6 +51,18 @@ class TestBooksCollector:
         collector.add_new_book(book_name)
         collector.set_book_genre(book_name, genre)
         assert collector.get_book_genre(book_name) == genre
+
+    def test_get_book_genre_returns_genre_for_existing_book(self):
+        collector = BooksCollector()
+        collector.add_new_book('Гарри Поттер')
+        collector.set_book_genre('Гарри Поттер', 'Фантастика')
+        
+        assert collector.get_book_genre('Гарри Поттер') == 'Фантастика'
+
+    def test_get_book_genre_returns_none_for_nonexistent_book(self):
+        collector = BooksCollector()
+        
+        assert collector.get_book_genre('Несуществующая книга') is None
     
     @pytest.mark.parametrize("genre, expected_books", [
         ('Фантастика', ['Фантастическая книга']),
@@ -76,24 +88,20 @@ class TestBooksCollector:
         expected_dict = {'Книга1': 'Комедии', 'Книга2': ''}
         assert collector.get_books_genre() == expected_dict
 
-    @pytest.mark.parametrize("book_genre, should_be_in_children", [
+    @pytest.mark.parametrize("book_genre, expected_in_children", [
         ('Мультфильмы', True),
         ('Комедии', True),
         ('Фантастика', True),
         ('Ужасы', False),
         ('Детективы', False)
     ])
-    def test_get_books_for_children_filter_by_age_rating(self, book_genre, should_be_in_children):
+    def test_get_books_for_children_filter_by_age_rating(self, book_genre, expected_in_children):
         collector = BooksCollector()
         book_name = f"Детская книга {book_genre}"
         collector.add_new_book(book_name)
         collector.set_book_genre(book_name, book_genre)
         
-        children_books = collector.get_books_for_children()
-        if should_be_in_children:
-            assert book_name in children_books
-        else:
-            assert book_name not in children_books
+        assert (book_name in collector.get_books_for_children()) == expected_in_children
 
     @pytest.mark.parametrize("book_name", ['Любимая книга', 'Еще одна книга'])
     def test_add_book_in_favorites_success(self, book_name):
